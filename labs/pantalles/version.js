@@ -1,6 +1,15 @@
-export const PANTALLES_VERSION = '1.10.2';
+export const PANTALLES_VERSION = '1.11.0';
 
 export const PANTALLES_RELEASES = [
+  {
+    version: '1.11.0',
+    date: '14 de desembre de 2026',
+    changes: [
+      'El Pare Noel, amb el trineu i dos rens, travessa la pantalla sota la garlanda una vegada cada dos minuts i mig, fins al dia de Nadal.',
+      'Els Reis d’Orient en camell caminen pel peu de la pantalla cap a l’estrella de Betlem: cada dia s’hi acosten una mica, com les figures del betlem, i hi arriben el 6 de gener.',
+      'Són siluetes d’un sol color (blau marí al tema clar, daurades al fosc), mai vermelles ni verdes, i no capten cap toc. Al final del full queda espai perquè els Reis no tapin la darrera hora.',
+    ],
+  },
   {
     version: '1.10.2',
     date: '14 de desembre de 2026',

@@ -756,9 +756,20 @@ test('de l’1 de desembre al 7 de gener la pantalla porta la decoració de Nada
   await expect(page.locator('.festive-snow span')).toHaveCount(30);
   await expect(page.locator('.festive-snow .is-crystal')).toHaveCount(10);
   await expect(page.locator('.hour-card [class*="festive"]')).toHaveCount(0);
-  // La neu i la garlanda passen per damunt del full però no capturen cap toc.
-  await expect(page.locator('.festive-snow')).toHaveCSS('pointer-events', 'none');
-  await expect(page.locator('.festive-lights')).toHaveCSS('pointer-events', 'none');
+  // La neu, la garlanda i les figures passen per damunt del full però no capturen cap toc.
+  for (const layer of ['.festive-snow', '.festive-lights', '.festive-sleigh', '.festive-kings', '.festive-bethlehem']) {
+    await expect(page.locator(layer)).toHaveCSS('pointer-events', 'none');
+  }
+  // El 14 de desembre el Pare Noel encara passa i els Reis han fet 13 dels 36 dies de camí.
+  await expect(page.locator('.festive-sleigh')).toHaveCount(1);
+  const kings = await page.locator('.festive-kings').boundingBox();
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(Math.abs(kings.x - (16 + (width - 230 - 120) * (13 / 36)))).toBeLessThan(2);
+
+  // La neu no s'atura quan algú toca la pantalla.
+  await page.locator('.kiosk').dispatchEvent('pointerdown');
+  await expect(page.locator('.kiosk')).toHaveClass(/is-interacting/);
+  await expect(page.locator('.festive-snow span').first()).toHaveCSS('animation-play-state', 'running');
 
   // En baixar pel full, la garlanda continua a dalt i la barra de les hores s'hi posa a sota.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -781,6 +792,18 @@ test('de l’1 de desembre al 7 de gener la pantalla porta la decoració de Nada
   await expect(page.locator('.kiosk.is-festive')).toHaveCount(0);
   await expect(page.locator('.festive-lights')).toHaveCount(0);
   await expect(page.locator('.festive-snow')).toHaveCount(0);
+});
+
+test('el 6 de gener els Reis ja són a l’estrella i el Pare Noel ja no passa', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-06T09:20:00+01:00'));
+  await seedScreen(page);
+  await page.goto('/?pantalla=sala-professorat&data=2026-09-11');
+  await expect(page.locator('.kiosk.is-festive')).toBeVisible();
+  await expect(page.locator('.festive-sleigh')).toHaveCount(0);
+  const kings = await page.locator('.festive-kings').boundingBox();
+  const star = await page.locator('.festive-bethlehem').boundingBox();
+  expect(kings.x + kings.width).toBeLessThanOrEqual(star.x);
+  expect(star.x - (kings.x + kings.width)).toBeLessThan(40);
 });
 
 test('fora de dates no hi ha decoració, ni salutació a la pantalla sense full', async ({ page }) => {

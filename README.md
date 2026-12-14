@@ -23,7 +23,7 @@ npm run test:visual
 
 La gestió s’obre amb `/?gestio=1&pantalla=sala-professorat`. El quiosc s’obre amb `/?pantalla=sala-professorat`.
 
-De l’1 de desembre al 7 de gener el quiosc porta la decoració de Nadal (`src/domain/season.js`). Si s’afegeix `&decoracio=cap` a l’adreça d’una pantalla, aquella pantalla no la mostra; amb `&decoracio=nadal` la mostra fora de dates, per provar-la.
+De l’1 de desembre al 7 de gener el quiosc porta la decoració de Nadal (`src/domain/season.js`, `FestiveScene.vue`): garlanda, neu, el trineu del Pare Noel fins al dia de Nadal i els Reis d’Orient, que avancen cada dia cap a l’estrella fins al 6 de gener. Si s’afegeix `&decoracio=cap` a l’adreça d’una pantalla, aquella pantalla no la mostra; amb `&decoracio=nadal` la mostra fora de dates, per provar-la.
 
 ## Desplegament
 

@@ -1349,7 +1349,10 @@
     --festive-blue-soft: rgb(80 140 210 / 0.3);
     --festive-flake: #4f8fd6;
     --festive-wire: rgb(110 100 80 / 0.55);
+    --festive-figure: #1d3b6e;
     --festive-lights-height: 30px;
+    --festive-kings-width: 230px;
+    --festive-kings-height: 96px;
     /* Estels: capes de mides que no es divideixen entre elles, perquè no facin files. */
     background-image:
       radial-gradient(circle at 18% 24%, var(--festive-gold-soft) 0 2px, transparent 3px),
@@ -1367,10 +1370,16 @@
     --festive-blue-soft: rgb(225 235 248 / 0.26);
     --festive-flake: #eef4fb;
     --festive-wire: rgb(225 215 185 / 0.45);
+    --festive-figure: #e9b949;
   }
 
-  /* Lloc per a la garlanda: la capçalera baixa una mica i la barra fixa s'hi posa a sota. */
-  .kiosk.is-festive .kiosk-inner { padding-top: calc(var(--kiosk-pad) + var(--festive-lights-height) - 6px); }
+  /* Lloc per a la garlanda i els Reis: la capçalera baixa una mica, la barra fixa s'hi posa
+     a sota i al final del full queda espai perquè els Reis no tapin la darrera hora. */
+  .kiosk.is-festive .kiosk-inner {
+    padding-top: calc(var(--kiosk-pad) + var(--festive-lights-height) - 6px);
+    padding-bottom: calc(var(--kiosk-pad) + var(--festive-kings-height) / var(--display-scale));
+  }
+
   .kiosk.is-festive .kiosk-toolbar { top: calc(var(--festive-lights-height) / var(--display-scale)); }
 
   /* Garlanda fixa a dalt de tot: el fil fa corbes i a baix de cada corba penja un llum,
@@ -1448,6 +1457,121 @@
     to { transform: translate3d(var(--drift, 0px), calc(100vh + 60px), 0) rotate(var(--spin, 0deg)); }
   }
 
+  /* Figures (FestiveScene): siluetes d'un sol color, blau marí al tema clar i daurades al
+     fosc, per sota de la neu i de la garlanda. */
+  .festive-sleigh,
+  .festive-kings {
+    position: fixed;
+    z-index: 28;
+    color: var(--festive-figure);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .festive-sleigh svg,
+  .festive-kings svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* El trineu del Pare Noel travessa la pantalla sota la garlanda, d'esquerra a dreta, en
+     uns dotze segons, una vegada cada dos minuts i mig; la primera, poc després d'engegar. */
+  .festive-sleigh {
+    top: calc(var(--festive-lights-height) + 8px);
+    left: 0;
+    width: 280px;
+    transform: translate3d(-110%, 0, 0);
+    animation: festive-sleigh 150s linear -140s infinite;
+    will-change: transform;
+  }
+
+  .festive-sleigh svg { animation: festive-bob 1.3s ease-in-out infinite alternate; }
+
+  @keyframes festive-sleigh {
+    0% { transform: translate3d(-110%, 0, 0); }
+    8%, 100% { transform: translate3d(calc(100vw + 10%), 0, 0); }
+  }
+
+  @keyframes festive-bob {
+    from { transform: translateY(-4px); }
+    to { transform: translateY(5px); }
+  }
+
+  .festive-reindeer,
+  .festive-camel {
+    transform-box: fill-box;
+    animation: festive-gallop 0.7s ease-in-out infinite alternate;
+  }
+
+  .festive-reindeer { transform-origin: 50% 50%; }
+
+  @keyframes festive-gallop {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(4deg); }
+  }
+
+  /* Els Reis d'Orient, al peu de la pantalla, caminen cap a l'estrella de Betlem, a la
+     dreta: --kings-progress (de 0 a 1) és el tros de camí que ja han fet. */
+  .festive-kings {
+    bottom: 2px;
+    left: calc(16px + (100% - var(--festive-kings-width) - 120px) * var(--kings-progress, 0));
+    width: var(--festive-kings-width);
+  }
+
+  .festive-camel {
+    transform-origin: 50% 100%;
+    animation: festive-sway 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes festive-sway {
+    from { transform: rotate(-1.5deg); }
+    to { transform: rotate(1.5deg); }
+  }
+
+  /* L'estrella de Betlem, amb la cua, on arribaran els Reis. */
+  .festive-bethlehem {
+    position: fixed;
+    z-index: 28;
+    right: 30px;
+    bottom: 74px;
+    width: 64px;
+    height: 64px;
+    pointer-events: none;
+    filter: drop-shadow(0 0 8px var(--festive-gold));
+    animation: festive-shine 3s ease-in-out infinite alternate;
+  }
+
+  .festive-bethlehem::before,
+  .festive-bethlehem::after {
+    content: "";
+    position: absolute;
+    background: var(--festive-gold);
+  }
+
+  .festive-bethlehem::before {
+    inset: 0;
+    clip-path: polygon(50% 0, 55% 38%, 71.2% 28.8%, 62% 45%, 100% 50%, 62% 55%, 71.2% 71.2%, 55% 62%, 50% 100%, 45% 62%, 28.8% 71.2%, 38% 55%, 0 50%, 38% 45%, 28.8% 28.8%, 45% 38%);
+  }
+
+  /* La cua, que surt cap amunt a la dreta i s'esvaeix. */
+  .festive-bethlehem::after {
+    top: 50%;
+    left: 50%;
+    width: 130px;
+    height: 5px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--festive-gold), transparent);
+    transform: rotate(-40deg);
+    transform-origin: 0 50%;
+  }
+
+  @keyframes festive-shine {
+    from { opacity: 0.75; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1.04); }
+  }
+
   /* Estrella daurada dalt de la ratlla entre el logotip i el títol, com la d'un arbre. */
   .kiosk.is-festive .kiosk-brand > div { position: relative; }
 
@@ -1498,10 +1622,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .festive-snow { display: none; }
+    .festive-snow,
+    .festive-sleigh { display: none; }
 
     .festive-lights::before,
-    .festive-lights::after { animation: none; }
+    .festive-lights::after,
+    .festive-camel,
+    .festive-bethlehem { animation: none; }
   }
 }
 

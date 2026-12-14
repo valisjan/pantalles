@@ -1,6 +1,13 @@
-export const PANTALLES_VERSION = '1.10.1';
+export const PANTALLES_VERSION = '1.10.2';
 
 export const PANTALLES_RELEASES = [
+  {
+    version: '1.10.2',
+    date: '14 de desembre de 2026',
+    changes: [
+      'La neu i els llums de Nadal ja no s’aturen quan algú toca la pantalla o baixa pel full.',
+    ],
+  },
   {
     version: '1.10.1',
     date: '14 de desembre de 2026',

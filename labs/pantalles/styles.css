@@ -1340,8 +1340,8 @@
   /* Decoració de Nadal (season.js): de l'1 de desembre al 7 de gener. Daurat, blanc i
      blau, mai vermell ni verd (ja volen dir «cal substituir» i «no cal»). La garlanda
      queda fixa a dalt de tot i la neu cau per tota la pantalla: es veuen també en baixar
-     pel full. Només CSS; quieta mentre algú toca la pantalla, i sense neu si el sistema
-     demana menys moviment. */
+     pel full. Només CSS; continua mentre algú toca o baixa pel full, i sense neu si el
+     sistema demana menys moviment. */
   .kiosk.is-festive {
     --festive-gold: #e0a419;
     --festive-gold-soft: rgb(214 158 30 / 0.38);
@@ -1496,10 +1496,6 @@
     font-size: clamp(1.25rem, 3cqi, 2.25rem);
     font-weight: 600;
   }
-
-  .kiosk.is-interacting .festive-snow span,
-  .kiosk.is-interacting .festive-lights::before,
-  .kiosk.is-interacting .festive-lights::after { animation-play-state: paused; }
 
   @media (prefers-reduced-motion: reduce) {
     .festive-snow { display: none; }

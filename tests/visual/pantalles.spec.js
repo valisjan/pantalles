@@ -734,3 +734,41 @@ test('l’avís general del dia es veu a la barra fixa i també a les altres vis
   });
   await expect(page.locator('.kiosk-day-notice')).toHaveCount(0);
 });
+
+test('de l’1 de desembre al 7 de gener la pantalla porta la decoració de Nadal, mai damunt de les hores', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T09:20:00+01:00'));
+  await seedScreen(page);
+  await page.goto('/?pantalla=sala-professorat&data=2026-09-11');
+  await expect(page.locator('.kiosk.is-festive')).toBeVisible();
+  await expect(page.locator('.kiosk-header .festive-garland')).toHaveCount(1);
+  await expect(page.locator('.kiosk-header .festive-star')).toHaveCount(1);
+  await expect(page.locator('.kiosk-header .festive-snow span')).toHaveCount(18);
+  await expect(page.locator('.hour-card [class*="festive"]')).toHaveCount(0);
+  // La neu i la garlanda no tapen ni capturen res de la capçalera.
+  await expect(page.locator('.festive-snow')).toHaveCSS('pointer-events', 'none');
+  await expect(page.locator('.kiosk-brand')).toHaveCSS('z-index', '1');
+
+  // Sense full, la salutació surt a sobre de la data.
+  await page.goto('/?pantalla=sala-professorat&data=2026-12-19');
+  await expect(page.locator('.festive-greeting')).toContainText('Bon Nadal');
+  await expect(page.locator('.festive-greeting')).toContainText('i bon any 2027');
+  await expect(page.getByText('Dia no lectiu', { exact: true })).toBeVisible();
+
+  // Una pantalla concreta la pot treure des de l'adreça.
+  await page.goto('/?pantalla=sala-professorat&data=2026-09-11&decoracio=cap');
+  await expect(page.locator('.kiosk-header')).toBeVisible();
+  await expect(page.locator('.kiosk.is-festive')).toHaveCount(0);
+  await expect(page.locator('.festive-garland')).toHaveCount(0);
+});
+
+test('fora de dates no hi ha decoració, ni salutació a la pantalla sense full', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-08T09:20:00+01:00'));
+  await seedScreen(page);
+  await page.goto('/?pantalla=sala-professorat&data=2026-09-11');
+  await expect(page.locator('.kiosk-header')).toBeVisible();
+  await expect(page.locator('.kiosk.is-festive')).toHaveCount(0);
+  await expect(page.locator('[class*="festive"]')).toHaveCount(0);
+  await page.goto('/?pantalla=sala-professorat&data=2027-01-09');
+  await expect(page.getByText('Dia no lectiu', { exact: true })).toBeVisible();
+  await expect(page.locator('.festive-greeting')).toHaveCount(0);
+});

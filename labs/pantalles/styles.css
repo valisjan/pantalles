@@ -1336,6 +1336,167 @@
       padding-left: 20px;
     }
   }
+
+  /* Decoració de Nadal (season.js): de l'1 de desembre al 7 de gener. Daurat, blanc i
+     blau pàl·lid, mai vermell ni verd (ja volen dir «cal substituir» i «no cal»). Res no
+     va damunt de les targetes de les hores. Només CSS, i quieta mentre algú toca la
+     pantalla o si el sistema demana menys moviment. */
+  .kiosk.is-festive {
+    --festive-gold: #d9a21b;
+    --festive-gold-soft: rgb(217 162 27 / 0.22);
+    --festive-blue: #8fb8de;
+    --festive-blue-soft: rgb(143 184 222 / 0.22);
+    --festive-flake: #a9c8e6;
+    /* Estels: capes de mides que no es divideixen entre elles, perquè no facin files. */
+    background-image:
+      radial-gradient(circle at 18% 24%, var(--festive-gold-soft) 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 72% 58%, var(--festive-blue-soft) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 41% 83%, var(--festive-gold-soft) 0 1.1px, transparent 2.1px),
+      radial-gradient(circle at 87% 12%, var(--festive-blue-soft) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 9% 67%, var(--festive-gold-soft) 0 0.9px, transparent 1.9px);
+    background-size: 233px 211px, 173px 257px, 307px 163px, 389px 293px, 151px 347px;
+  }
+
+  .kiosk.is-festive.dark {
+    --festive-gold: #f2c14e;
+    --festive-gold-soft: rgb(242 193 78 / 0.2);
+    --festive-blue-soft: rgb(220 232 245 / 0.16);
+    --festive-flake: #e8f0f8;
+  }
+
+  /* Capçalera: la neu cau per darrere del contingut; a baix, la garlanda. */
+  .kiosk.is-festive .kiosk-header { padding-bottom: 28px; }
+
+  .kiosk.is-festive .kiosk-brand,
+  .kiosk.is-festive .kiosk-when {
+    position: relative;
+    z-index: 1;
+  }
+
+  .festive-snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .festive-snow span {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: var(--festive-flake);
+    opacity: 0.85;
+    animation: festive-fall linear infinite;
+    will-change: transform;
+  }
+
+  @keyframes festive-fall {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(var(--drift, 0px), 190px, 0); }
+  }
+
+  /* Garlanda: el fil fa corbes de 48 px i a baix de cada corba penja un llum, daurat i
+     blau (blanc al tema fosc) alternats, que s'encenen i s'apaguen a contratemps. */
+  .festive-garland {
+    position: absolute;
+    right: 14px;
+    bottom: 4px;
+    left: 14px;
+    height: 18px;
+    pointer-events: none;
+    background-image: radial-gradient(circle 30px at 50% -20px, transparent 29px, var(--festive-wire) 29.5px 30.5px, transparent 31px);
+    background-repeat: repeat-x;
+    background-size: 48px 18px;
+  }
+
+  .kiosk.is-festive { --festive-wire: rgb(130 120 95 / 0.45); }
+  .kiosk.is-festive.dark { --festive-wire: rgb(220 210 180 / 0.35); }
+
+  .festive-garland::before,
+  .festive-garland::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 24px 12px, var(--festive-gold) 0 4px, transparent 5px);
+    background-repeat: repeat-x;
+    background-size: 96px 18px;
+    animation: festive-twinkle 2.8s ease-in-out infinite alternate;
+    will-change: opacity;
+  }
+
+  .festive-garland::after {
+    background-image: radial-gradient(circle at 72px 12px, var(--festive-blue) 0 4px, transparent 5px);
+    animation-delay: -1.4s;
+  }
+
+  .kiosk.is-festive.dark .festive-garland::after {
+    background-image: radial-gradient(circle at 72px 12px, #fff 0 3.5px, transparent 4.5px);
+  }
+
+  @keyframes festive-twinkle {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+  }
+
+  /* Estrella daurada dalt de la ratlla entre el logotip i el títol, com la d'un arbre. */
+  .kiosk.is-festive .kiosk-brand > div { position: relative; }
+
+  .festive-star {
+    position: absolute;
+    top: -15px;
+    left: -11.5px;
+    width: 22px;
+    height: 22px;
+    background: var(--festive-gold);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    filter: drop-shadow(0 0 4px rgb(217 162 27 / 0.55));
+  }
+
+  /* Sense full (vacances, cap de setmana): la salutació, sobre el rellotge. */
+  .festive-greeting {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 6px;
+    justify-items: center;
+  }
+
+  .festive-greeting-title {
+    color: var(--festive-gold);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 7cqi, 5.5rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1;
+  }
+
+  .kiosk.light .festive-greeting-title { color: #a87708; }
+
+  .festive-greeting-title::before,
+  .festive-greeting-title::after {
+    content: "✦";
+    margin: 0 0.35em;
+    color: var(--festive-gold);
+    font-size: 0.5em;
+    vertical-align: middle;
+  }
+
+  .festive-greeting-subtitle {
+    color: var(--text-soft);
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 3cqi, 2.25rem);
+    font-weight: 600;
+  }
+
+  .kiosk.is-interacting .festive-snow span,
+  .kiosk.is-interacting .festive-garland::before,
+  .kiosk.is-interacting .festive-garland::after { animation-play-state: paused; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .festive-snow { display: none; }
+
+    .festive-garland::before,
+    .festive-garland::after { animation: none; }
+  }
 }
 
 @layer management {

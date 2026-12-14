@@ -17,6 +17,8 @@ const managementMode = params.get('gestio') === '1';
 const previewGuest = !managementMode && params.get('previsualitza') === '1' && window.parent !== window;
 const queryCourse = params.get('curs') || '';
 const queryDate = isIsoDate(params.get('data')) ? params.get('data') : '';
+// ?decoracio=cap treu la decoració de temporada d'aquesta pantalla; ?decoracio=nadal la força.
+const queryDecoration = params.get('decoracio') || '';
 // El quiosc és tàctil: sense zoom ni selecció accidentals ni "estirar per recarregar".
 if (!managementMode) document.documentElement.classList.add('kiosk-mode');
 
@@ -95,6 +97,7 @@ onBeforeUnmount(stop);
     :preview-view-id="guestViewId"
     :query-course="queryCourse"
     :query-date="queryDate"
+    :query-decoration="queryDecoration"
   />
   <KioskScreen
     v-else
@@ -103,5 +106,6 @@ onBeforeUnmount(stop);
     :config-loading="status.loading"
     :query-course="queryCourse"
     :query-date="queryDate"
+    :query-decoration="queryDecoration"
   />
 </template>

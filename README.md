@@ -23,6 +23,8 @@ npm run test:visual
 
 La gestió s’obre amb `/?gestio=1&pantalla=sala-professorat`. El quiosc s’obre amb `/?pantalla=sala-professorat`.
 
+De l’1 de desembre al 7 de gener el quiosc porta la decoració de Nadal (`src/domain/season.js`). Si s’afegeix `&decoracio=cap` a l’adreça d’una pantalla, aquella pantalla no la mostra; amb `&decoracio=nadal` la mostra fora de dates, per provar-la.
+
 ## Desplegament
 
 Netlify desplega automàticament cada canvi a la branca principal. La configuració recomanada és el subdomini `pantalles.iessureda.com`.

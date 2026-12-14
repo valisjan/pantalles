@@ -12,7 +12,18 @@ const props = defineProps({
   dayBadge: { type: String, default: '' },
   // Mantenir premut el rellotge 3 s recarrega la pantalla (només al quiosc).
   reloadable: { type: Boolean, default: false },
+  // Decoració de Nadal: estrella al logotip, garlanda a baix i neu dins la capçalera.
+  festive: { type: Boolean, default: false },
 });
+
+// Flocs fixos (posició, mida, durada i retard): la neu és sempre igual i només CSS.
+const SNOWFLAKES = Array.from({ length: 18 }, (_, index) => ({
+  left: `${(index * 37 + 11) % 100}%`,
+  size: `${3 + (index * 7) % 5}px`,
+  duration: `${9 + (index * 5) % 7}s`,
+  delay: `-${(index * 13) % 11}s`,
+  drift: `${((index * 17) % 9) - 4}px`,
+}));
 
 const HOLD_TO_RELOAD_MS = 3000;
 const pressing = ref(false);
@@ -45,9 +56,20 @@ const session = computed(() => currentSlot(minute.value)?.label || props.dayBadg
 
 <template>
   <header class="kiosk-header">
+    <template v-if="festive">
+      <div class="festive-snow" aria-hidden="true">
+        <span
+          v-for="(flake, index) in SNOWFLAKES"
+          :key="index"
+          :style="{ left: flake.left, width: flake.size, height: flake.size, animationDuration: flake.duration, animationDelay: flake.delay, '--drift': flake.drift }"
+        ></span>
+      </div>
+      <div class="festive-garland" aria-hidden="true"></div>
+    </template>
     <div class="kiosk-brand">
       <img src="/logo_IESJSB_nav.png" alt="IES Josep Sureda i Blanes" />
       <div>
+        <span v-if="festive" class="festive-star" aria-hidden="true"></span>
         <span class="kiosk-kicker">{{ screenName || 'IES Josep Sureda i Blanes' }}</span>
         <h1>{{ title }}</h1>
       </div>

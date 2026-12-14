@@ -12,6 +12,7 @@ import {
 } from '../../../src/domain/calendar.js';
 import { hourSummary, isPatioHour, shortHourLabel } from '../../../src/domain/publicDay.js';
 import { playlistFor } from '../../../src/domain/schedule.js';
+import { christmasGreeting, decorationFor } from '../../../src/domain/season.js';
 import { DEFAULT_SCREEN_CONFIG } from '../../../src/services/pantallesStorage.js';
 import { useClock } from '../composables/useClock.js';
 import { useKioskUpdates } from '../composables/useKioskUpdates.js';
@@ -31,6 +32,8 @@ const props = defineProps({
   previewViewId: { type: String, default: '' },
   queryCourse: { type: String, default: '' },
   queryDate: { type: String, default: '' },
+  // ?decoracio=cap o ?decoracio=nadal a l'adreça de la pantalla (vegeu season.js).
+  queryDecoration: { type: String, default: '' },
 });
 
 const IDLE_RESET_MS = 90_000;
@@ -164,6 +167,11 @@ const sessions = computed(() => hours.value
   })));
 const ready = computed(() => !props.configLoading && !dayLoading.value);
 
+// Decoració de Nadal (de l'1 de desembre al 7 de gener): garlanda i neu a la capçalera,
+// estels suaus al fons i, sense full, la salutació. Mai sobre les targetes de les hores.
+const festive = computed(() => decorationFor(minute.value, props.queryDecoration) === 'nadal');
+const greeting = computed(() => (festive.value ? christmasGreeting(minute.value) : null));
+
 const scroller = ref(null);
 
 // La barra porta un rellotge per quan es baixa pel full; mentre es veu el de la
@@ -216,7 +224,7 @@ onBeforeUnmount(() => {
   <section
     ref="scroller"
     class="kiosk"
-    :class="[config.theme === 'dark' ? 'dark' : 'light', { 'is-preview': preview, 'is-interacting': interacting }]"
+    :class="[config.theme === 'dark' ? 'dark' : 'light', { 'is-preview': preview, 'is-interacting': interacting, 'is-festive': festive && (config.active || preview) }]"
     :style="{ '--display-scale': scale / 100 }"
     aria-live="polite"
     @pointerdown.passive="registerInteraction"
@@ -232,7 +240,7 @@ onBeforeUnmount(() => {
       </div>
 
       <template v-else>
-        <KioskHeader :title="activeView?.name || 'Pantalla informativa'" :screen-name="config.name" :date-label="formatLongDate(selectedDate)" :day-badge="viewType === 'guardies' ? nextDayBadge : ''" :reloadable="!preview" />
+        <KioskHeader :title="activeView?.name || 'Pantalla informativa'" :screen-name="config.name" :date-label="formatLongDate(selectedDate)" :day-badge="viewType === 'guardies' ? nextDayBadge : ''" :reloadable="!preview" :festive="festive" />
 
         <div v-if="viewType === 'guardies' && browsingOtherDay" class="kiosk-banner other-day" role="status">
           <span>Estàs veient el full del <strong>{{ formatLongDate(selectedDate).toLowerCase() }}</strong></span>
@@ -273,6 +281,10 @@ onBeforeUnmount(() => {
         <!-- Sense full, la pantalla no queda buida: fa de rellotge. -->
         <section v-else-if="!day" :key="`no-day-${selectedDate}`" class="kiosk-state no-day">
           <img class="no-day-logo" src="/logo_IESJSB_nav.png" alt="" />
+          <p v-if="greeting" class="festive-greeting">
+            <span class="festive-greeting-title">{{ greeting.title }}</span>
+            <span v-if="greeting.subtitle" class="festive-greeting-subtitle">{{ greeting.subtitle }}</span>
+          </p>
           <time v-if="viewingToday" class="no-day-clock" :datetime="shortClock">{{ shortClock }}</time>
           <span class="no-day-date">{{ formatLongDate(selectedDate) }}</span>
           <strong>{{ dayError || (isWeekend(selectedDate) ? 'Dia no lectiu' : "No s'ha publicat el full de guàrdies d'aquest dia") }}</strong>

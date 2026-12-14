@@ -1,6 +1,15 @@
-export const PANTALLES_VERSION = '1.9.1';
+export const PANTALLES_VERSION = '1.10.0';
 
 export const PANTALLES_RELEASES = [
+  {
+    version: '1.10.0',
+    date: '14 de desembre de 2026',
+    changes: [
+      'Decoració de Nadal, sola cada any de l’1 de desembre al 7 de gener: una garlanda de llums i neu suau a la capçalera, una estrella daurada i estels discrets al fons. Fa servir daurat, blanc i blau, mai vermell ni verd, i no va mai damunt de les hores.',
+      'Els dies sense full (vacances, cap de setmana), la pantalla diu «Bon Nadal i bon any» (al gener, «Bon any») a sobre del rellotge.',
+      'La neu i els llums s’aturen mentre algú toca la pantalla. Una pantalla concreta pot prescindir de la decoració afegint ?decoracio=cap a la seva adreça.',
+    ],
+  },
   {
     version: '1.9.1',
     date: '4 de novembre de 2026',

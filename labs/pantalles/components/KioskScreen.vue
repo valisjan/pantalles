@@ -167,10 +167,26 @@ const sessions = computed(() => hours.value
   })));
 const ready = computed(() => !props.configLoading && !dayLoading.value);
 
-// Decoració de Nadal (de l'1 de desembre al 7 de gener): garlanda i neu a la capçalera,
-// estels suaus al fons i, sense full, la salutació. Mai sobre les targetes de les hores.
+// Decoració de Nadal (de l'1 de desembre al 7 de gener): garlanda fixa a dalt de tot,
+// neu per tota la pantalla, estrella a la capçalera, estels al fons i, sense full, la
+// salutació. La garlanda i la neu no es mouen amb el full: es veuen sempre.
 const festive = computed(() => decorationFor(minute.value, props.queryDecoration) === 'nadal');
+const decorated = computed(() => festive.value && (props.config.active || preview.value));
 const greeting = computed(() => (festive.value ? christmasGreeting(minute.value) : null));
+// Flocs fixos (posició, mida, durada, retard, gir): la neu és sempre igual i només CSS.
+// Un de cada tres és un cristall de neu; la resta, punts.
+const SNOWFLAKES = Array.from({ length: 30 }, (_, index) => {
+  const crystal = index % 3 === 0;
+  return {
+    crystal,
+    left: `${(index * 37 + 7) % 100}%`,
+    size: `${crystal ? 14 + (index * 5) % 9 : 5 + (index * 7) % 4}px`,
+    duration: `${15 + (index * 7) % 11}s`,
+    delay: `-${(index * 13) % 25}s`,
+    drift: `${((index * 17) % 61) - 30}px`,
+    spin: `${crystal ? (index % 2 ? 1 : -1) * (120 + (index * 11) % 120) : 0}deg`,
+  };
+});
 
 const scroller = ref(null);
 
@@ -224,13 +240,24 @@ onBeforeUnmount(() => {
   <section
     ref="scroller"
     class="kiosk"
-    :class="[config.theme === 'dark' ? 'dark' : 'light', { 'is-preview': preview, 'is-interacting': interacting, 'is-festive': festive && (config.active || preview) }]"
+    :class="[config.theme === 'dark' ? 'dark' : 'light', { 'is-preview': preview, 'is-interacting': interacting, 'is-festive': decorated }]"
     :style="{ '--display-scale': scale / 100 }"
     aria-live="polite"
     @pointerdown.passive="registerInteraction"
     @wheel.passive="registerInteraction"
     @keydown="registerInteraction"
   >
+    <template v-if="decorated">
+      <div class="festive-lights" aria-hidden="true"></div>
+      <div class="festive-snow" aria-hidden="true">
+        <span
+          v-for="(flake, index) in SNOWFLAKES"
+          :key="index"
+          :class="{ 'is-crystal': flake.crystal }"
+          :style="{ left: flake.left, width: flake.size, height: flake.size, animationDuration: flake.duration, animationDelay: flake.delay, '--drift': flake.drift, '--spin': flake.spin }"
+        ></span>
+      </div>
+    </template>
     <div class="kiosk-inner">
       <div v-if="!online" class="kiosk-banner is-offline">Sense connexió · es mostra la darrera informació disponible</div>
 

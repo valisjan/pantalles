@@ -1,6 +1,15 @@
-export const PANTALLES_VERSION = '1.10.0';
+export const PANTALLES_VERSION = '1.10.1';
 
 export const PANTALLES_RELEASES = [
+  {
+    version: '1.10.1',
+    date: '14 de desembre de 2026',
+    changes: [
+      'La decoració de Nadal es veu més: la garlanda de llums queda fixa a dalt de tot i no desapareix en baixar pel full, i la barra de les hores s’hi posa a sota.',
+      'La neu cau per tota la pantalla, amb cristalls i flocs que es noten també en el tema clar; és lenta i una mica transparent perquè el full es llegeixi igual, i no capta cap toc.',
+      'L’estrella daurada del logotip és més gran.',
+    ],
+  },
   {
     version: '1.10.0',
     date: '14 de desembre de 2026',

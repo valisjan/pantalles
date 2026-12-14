@@ -415,7 +415,8 @@ test('la barra fixa tapa el full de banda a banda', async ({ page }) => {
       rows: Array.from({ length: 3 }, (_, row) => ({ ...publicDay.hours[0].rows[0], id: `${index}-${row}` })),
     })),
   });
-  await page.goto('/?pantalla=sala-professorat&data=2026-09-11');
+  // Sense decoració: per Nadal la barra es queda just a sota de la garlanda (test de Nadal).
+  await page.goto('/?pantalla=sala-professorat&data=2026-09-11&decoracio=cap');
   const toolbar = page.locator('.kiosk-toolbar');
   await expect(toolbar).not.toHaveClass(/is-stuck/);
 
@@ -737,16 +738,36 @@ test('l’avís general del dia es veu a la barra fixa i també a les altres vis
 
 test('de l’1 de desembre al 7 de gener la pantalla porta la decoració de Nadal, mai damunt de les hores', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-14T09:20:00+01:00'));
-  await seedScreen(page);
+  // Un full llarg, perquè la pàgina baixi.
+  const row = publicDay.hours[0].rows[0];
+  await seedScreen(page, {
+    ...publicDay,
+    hours: ['8:00', '8:55', '9:50', '11:15', '12:10', '13:05'].map((key, index) => ({
+      key,
+      kind: 'guardies',
+      label: `${index + 1}a hora · ${key}`,
+      rows: [row, { ...row, id: `${row.id}-${index}`, absent: 'Joan Ferrer', assigned: '' }],
+    })),
+  });
   await page.goto('/?pantalla=sala-professorat&data=2026-09-11');
   await expect(page.locator('.kiosk.is-festive')).toBeVisible();
-  await expect(page.locator('.kiosk-header .festive-garland')).toHaveCount(1);
+  await expect(page.locator('.festive-lights')).toHaveCount(1);
   await expect(page.locator('.kiosk-header .festive-star')).toHaveCount(1);
-  await expect(page.locator('.kiosk-header .festive-snow span')).toHaveCount(18);
+  await expect(page.locator('.festive-snow span')).toHaveCount(30);
+  await expect(page.locator('.festive-snow .is-crystal')).toHaveCount(10);
   await expect(page.locator('.hour-card [class*="festive"]')).toHaveCount(0);
-  // La neu i la garlanda no tapen ni capturen res de la capçalera.
+  // La neu i la garlanda passen per damunt del full però no capturen cap toc.
   await expect(page.locator('.festive-snow')).toHaveCSS('pointer-events', 'none');
-  await expect(page.locator('.kiosk-brand')).toHaveCSS('z-index', '1');
+  await expect(page.locator('.festive-lights')).toHaveCSS('pointer-events', 'none');
+
+  // En baixar pel full, la garlanda continua a dalt i la barra de les hores s'hi posa a sota.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  const lights = await page.locator('.festive-lights').boundingBox();
+  const toolbar = await page.locator('.kiosk-toolbar').boundingBox();
+  expect(lights.y).toBe(0);
+  expect(toolbar.y).toBeGreaterThanOrEqual(lights.height - 1);
+  expect(toolbar.y).toBeLessThan(lights.height + 4);
 
   // Sense full, la salutació surt a sobre de la data.
   await page.goto('/?pantalla=sala-professorat&data=2026-12-19');
@@ -758,7 +779,8 @@ test('de l’1 de desembre al 7 de gener la pantalla porta la decoració de Nada
   await page.goto('/?pantalla=sala-professorat&data=2026-09-11&decoracio=cap');
   await expect(page.locator('.kiosk-header')).toBeVisible();
   await expect(page.locator('.kiosk.is-festive')).toHaveCount(0);
-  await expect(page.locator('.festive-garland')).toHaveCount(0);
+  await expect(page.locator('.festive-lights')).toHaveCount(0);
+  await expect(page.locator('.festive-snow')).toHaveCount(0);
 });
 
 test('fora de dates no hi ha decoració, ni salutació a la pantalla sense full', async ({ page }) => {

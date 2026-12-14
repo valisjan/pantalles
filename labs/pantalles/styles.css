@@ -1477,13 +1477,13 @@
   }
 
   /* El trineu del Pare Noel travessa la pantalla sota la garlanda, d'esquerra a dreta, en
-     uns dotze segons, una vegada cada dos minuts i mig; la primera, poc després d'engegar. */
+     uns dotze segons, una vegada cada 45 segons; la primera, poc després d'engegar. */
   .festive-sleigh {
     top: calc(var(--festive-lights-height) + 8px);
     left: 0;
     width: 280px;
     transform: translate3d(-110%, 0, 0);
-    animation: festive-sleigh 150s linear -140s infinite;
+    animation: festive-sleigh 45s linear -35s infinite;
     will-change: transform;
   }
 
@@ -1491,7 +1491,7 @@
 
   @keyframes festive-sleigh {
     0% { transform: translate3d(-110%, 0, 0); }
-    8%, 100% { transform: translate3d(calc(100vw + 10%), 0, 0); }
+    26.7%, 100% { transform: translate3d(calc(100vw + 10%), 0, 0); }
   }
 
   @keyframes festive-bob {
@@ -1512,8 +1512,9 @@
     to { transform: rotate(4deg); }
   }
 
-  /* Els Reis d'Orient, al peu de la pantalla, caminen cap a l'estrella de Betlem, a la
-     dreta: --kings-progress (de 0 a 1) és el tros de camí que ja han fet. */
+  /* Els Reis d'Orient, al peu de la pantalla, van cap a l'estrella de Betlem, a la dreta:
+     --kings-progress (de 0 a 1) és el tros de camí que ja han fet. FestiveScene els fa
+     entrar caminant fins aquí; mentre caminen, mouen les potes. */
   .festive-kings {
     bottom: 2px;
     left: calc(16px + (100% - var(--festive-kings-width) - 120px) * var(--kings-progress, 0));
@@ -1528,6 +1529,24 @@
   @keyframes festive-sway {
     from { transform: rotate(-1.5deg); }
     to { transform: rotate(1.5deg); }
+  }
+
+  .festive-leg {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+
+  .festive-kings.is-walking .festive-leg {
+    animation: festive-step 0.8s ease-in-out var(--step-delay, 0s) infinite alternate;
+  }
+
+  .festive-kings.is-walking .festive-leg.is-other {
+    animation-delay: calc(var(--step-delay, 0s) - 0.8s);
+  }
+
+  @keyframes festive-step {
+    from { transform: rotate(12deg); }
+    to { transform: rotate(-12deg); }
   }
 
   /* L'estrella de Betlem, amb la cua, on arribaran els Reis. */

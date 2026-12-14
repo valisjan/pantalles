@@ -1,16 +1,60 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { christmasFigures } from '../../../src/domain/season.js';
 
 // Decoració de Nadal de tota la pantalla, fixa (no es mou amb el full): la garlanda de
 // dalt, la neu, el trineu del Pare Noel que passa de tant en tant i, a baix, els Reis
-// d'Orient que cada dia s'acosten una mica a l'estrella. Les figures són siluetes d'un sol
-// color (blau marí o daurat), mai vermelles ni verdes. Res no capta cap toc.
+// d'Orient que cada dia arriben una mica més a prop de l'estrella. Les figures són siluetes
+// d'un sol color (blau marí o daurat), mai vermelles ni verdes. Res no capta cap toc.
 const props = defineProps({
   date: { type: Date, required: true },
 });
 
 const figures = computed(() => christmasFigures(props.date));
+
+// Els Reis entren per l'esquerra i caminen, a pas de camell, fins al punt que toca avui
+// (el CSS els hi col·loca); s'hi queden una estona, s'esvaeixen i tornen a començar.
+const KINGS_SPEED = 35; // px per segon
+const KINGS_REST_MS = 40_000;
+const KINGS_FADE_MS = 2_000;
+const kings = ref(null);
+const kingsWalking = ref(false);
+let kingsTimer = 0;
+let kingsAnimation = null;
+let unmounted = false;
+
+function walkKings() {
+  const element = kings.value;
+  if (unmounted || !element?.animate) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const distance = element.getBoundingClientRect().right;
+  kingsWalking.value = true;
+  kingsAnimation = element.animate(
+    [{ transform: `translateX(${-distance}px)` }, { transform: 'translateX(0)' }],
+    { duration: (distance / KINGS_SPEED) * 1000, easing: 'linear' },
+  );
+  kingsAnimation.finished.then(() => {
+    kingsWalking.value = false;
+    kingsTimer = window.setTimeout(fadeKings, KINGS_REST_MS);
+  }, () => {});
+}
+
+function fadeKings() {
+  const element = kings.value;
+  if (unmounted || !element) return;
+  kingsAnimation = element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: KINGS_FADE_MS, fill: 'forwards' });
+  kingsAnimation.finished.then(() => {
+    kingsAnimation.cancel();
+    walkKings();
+  }, () => {});
+}
+
+onMounted(walkKings);
+onBeforeUnmount(() => {
+  unmounted = true;
+  window.clearTimeout(kingsTimer);
+  kingsAnimation?.cancel();
+});
 
 // Flocs fixos (posició, mida, durada, retard, gir): la neu és sempre igual i només CSS.
 // Un de cada tres és un cristall de neu; la resta, punts.
@@ -80,16 +124,26 @@ const KINGS = [
     </svg>
   </div>
 
-  <!-- Els Reis d'Orient en camell: on són depèn del dia (season.js). -->
-  <div class="festive-kings" aria-hidden="true" :style="{ '--kings-progress': figures.kings }">
+  <!-- Els Reis d'Orient en camell: fins on arriben depèn del dia (season.js). -->
+  <div
+    ref="kings"
+    class="festive-kings"
+    :class="{ 'is-walking': kingsWalking }"
+    aria-hidden="true"
+    :style="{ '--kings-progress': figures.kings }"
+  >
     <svg viewBox="-30 -92 234 95" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
       <g v-for="(king, index) in KINGS" :key="index" :transform="`translate(${king.x} ${king.y})`">
-        <g class="festive-camel" :style="{ animationDelay: king.delay }">
+        <g class="festive-camel" :style="{ animationDelay: king.delay, '--step-delay': king.delay }">
           <path d="M-24 -34 Q-26 -44 -16 -46 Q-8 -60 4 -52 Q10 -48 14 -44 Q22 -42 22 -34 Q20 -26 10 -26 L-16 -26 Q-24 -26 -24 -34 Z" stroke="none" />
           <path d="M16 -42 Q26 -40 30 -48 Q32 -56 38 -58 Q44 -58 44 -54 L40 -52 Q36 -52 35 -46 Q32 -32 18 -30 Z" stroke="none" />
           <ellipse cx="41" cy="-56" rx="6" ry="3.5" stroke="none" />
           <path d="M36 -59 L35 -63 L38 -59.5 Z" stroke="none" />
-          <path d="M-18 -28 L-20 -14 L-18 0 M-12 -28 L-10 -14 L-13 0 M8 -28 L10 -14 L7 0 M14 -28 L17 -14 L18 0" fill="none" stroke-width="3.2" />
+          <!-- Potes: les del mateix costat van juntes, com caminen els camells. -->
+          <path class="festive-leg" d="M-18 -28 L-19 -14 L-18 0" fill="none" stroke-width="3.2" />
+          <path class="festive-leg" d="M8 -28 L9 -14 L8 0" fill="none" stroke-width="3.2" />
+          <path class="festive-leg is-other" d="M-12 -28 L-11 -14 L-12 0" fill="none" stroke-width="3.2" />
+          <path class="festive-leg is-other" d="M14 -28 L15 -14 L14 0" fill="none" stroke-width="3.2" />
           <path d="M-23 -38 Q-28 -32 -27 -26" fill="none" stroke-width="2" />
           <path d="M-11 -50 Q-9 -64 -3 -70 Q3 -64 4 -50 Z" stroke="none" />
           <path d="M-6 -68 Q-14 -63 -17 -52 L-10 -50 Z" stroke="none" />

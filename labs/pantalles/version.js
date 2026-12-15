@@ -1,6 +1,15 @@
-export const PANTALLES_VERSION = '1.11.1';
+export const PANTALLES_VERSION = '1.11.2';
 
 export const PANTALLES_RELEASES = [
+  {
+    version: '1.11.2',
+    date: '15 de desembre de 2026',
+    changes: [
+      'El trineu del Pare Noel porta quatre rens.',
+      'La neu no cau tota igual: cristalls grossos i ràpids a prop, flocs mitjans i, al fons, punts petits i lents. Cada floc va a la seva velocitat.',
+      'L’estrella de Betlem és més amunt, al cel, i ja no tapa «Actualització automàtica» al final del full.',
+    ],
+  },
   {
     version: '1.11.1',
     date: '14 de desembre de 2026',

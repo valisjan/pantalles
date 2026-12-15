@@ -56,24 +56,33 @@ onBeforeUnmount(() => {
   kingsAnimation?.cancel();
 });
 
-// Flocs fixos (posició, mida, durada, retard, gir): la neu és sempre igual i només CSS.
-// Un de cada tres és un cristall de neu; la resta, punts.
+// Flocs calculats un sol cop (posició, mida, velocitat, retard, gir); la resta és CSS.
+// Tres capes de profunditat, perquè no caigui tota igual: a prop, cristalls grossos que
+// cauen de pressa i giren; al mig, flocs mitjans; al fons, punts petits, lents i més
+// transparents. Dins de cada capa, cada floc té la seva velocitat.
 const SNOWFLAKES = Array.from({ length: 30 }, (_, index) => {
-  const crystal = index % 3 === 0;
+  const near = index % 3 === 0;
+  const far = index % 3 === 2;
+  const spread = (index * 7) % 10; // 0–9
+  const duration = near ? 7 + spread * 0.5 : far ? 24 + spread : 13 + spread * 0.7;
   return {
-    crystal,
+    crystal: near,
     left: `${(index * 37 + 7) % 100}%`,
-    size: `${crystal ? 14 + (index * 5) % 9 : 5 + (index * 7) % 4}px`,
-    duration: `${15 + (index * 7) % 11}s`,
-    delay: `-${(index * 13) % 25}s`,
-    drift: `${((index * 17) % 61) - 30}px`,
-    spin: `${crystal ? (index % 2 ? 1 : -1) * (120 + (index * 11) % 120) : 0}deg`,
+    size: `${near ? 16 + spread : far ? 3 + (spread % 3) : 6 + (spread % 4)}px`,
+    opacity: near ? 0.9 : far ? 0.55 : 0.75,
+    duration: `${duration}s`,
+    delay: `-${((index * 13) % 30) / 30 * duration}s`,
+    drift: `${(((index * 17) % 61) - 30) * (near ? 1.5 : far ? 0.5 : 1)}px`,
+    spin: `${near ? (index % 2 ? 1 : -1) * (120 + (index * 11) % 120) : 0}deg`,
   };
 });
 
+// Quatre rens en filera, cada un una mica més amunt, perquè el trineu sembli que s'enlaira.
 const REINDEER = [
   { x: 122, y: 38, delay: '0s' },
-  { x: 190, y: 33, delay: '-0.35s' },
+  { x: 190, y: 34, delay: '-0.35s' },
+  { x: 258, y: 30, delay: '-0.17s' },
+  { x: 326, y: 26, delay: '-0.52s' },
 ];
 
 // Els tres Reis, cadascun amb la seva corona i el seu regal.
@@ -91,13 +100,13 @@ const KINGS = [
       v-for="(flake, index) in SNOWFLAKES"
       :key="index"
       :class="{ 'is-crystal': flake.crystal }"
-      :style="{ left: flake.left, width: flake.size, height: flake.size, animationDuration: flake.duration, animationDelay: flake.delay, '--drift': flake.drift, '--spin': flake.spin }"
+      :style="{ left: flake.left, width: flake.size, height: flake.size, opacity: flake.opacity, animationDuration: flake.duration, animationDelay: flake.delay, '--drift': flake.drift, '--spin': flake.spin }"
     ></span>
   </div>
 
-  <!-- El Pare Noel, amb el sac, i dos rens que volen: travessa la pantalla de tant en tant. -->
+  <!-- El Pare Noel, amb el sac, i quatre rens que volen: travessa la pantalla de tant en tant. -->
   <div v-if="figures.sleigh" class="festive-sleigh" aria-hidden="true">
-    <svg viewBox="0 0 230 64" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <svg viewBox="0 -6 360 70" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
       <path d="M6 56 H58 Q70 56 70 46 Q70 40 64 42" fill="none" stroke-width="3" />
       <path d="M16 56 V49 M50 56 V49" fill="none" stroke-width="2.5" />
       <ellipse cx="19" cy="30" rx="9" ry="10" stroke="none" />
@@ -109,7 +118,7 @@ const KINGS = [
       <path d="M35 12 L45.5 12 Q44 5 37 3 Q32 2 29 6 Q33 6.5 35 12 Z" stroke="none" />
       <circle cx="28.5" cy="6.5" r="2.6" stroke="none" />
       <path d="M42 27 L54 30" fill="none" stroke-width="4" />
-      <path d="M54 30 Q95 40 135 35 L204 30" fill="none" stroke-width="1.2" />
+      <path d="M54 30 Q95 40 135 35 L203 31 L271 27 L339 23" fill="none" stroke-width="1.2" />
       <g v-for="(deer, index) in REINDEER" :key="index" :transform="`translate(${deer.x} ${deer.y})`">
         <g class="festive-reindeer" :style="{ animationDelay: deer.delay }">
           <ellipse cx="0" cy="0" rx="15" ry="6.5" stroke="none" />

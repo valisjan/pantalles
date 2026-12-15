@@ -763,6 +763,11 @@ test('de l’1 de desembre al 7 de gener la pantalla porta la decoració de Nada
   // El 14 de desembre el Pare Noel encara passa i els Reis, que entren caminant, arriben
   // fins on toca després de 13 dels 36 dies de camí.
   await expect(page.locator('.festive-sleigh')).toHaveCount(1);
+  await expect(page.locator('.festive-sleigh .festive-reindeer')).toHaveCount(4);
+  // La neu no cau tota igual: els flocs més lents tarden més del triple que els més ràpids.
+  const durations = await page.locator('.festive-snow span').evaluateAll((flakes) => flakes.map((flake) => parseFloat(getComputedStyle(flake).animationDuration)));
+  expect(Math.max(...durations) / Math.min(...durations)).toBeGreaterThan(3);
+  expect(new Set(durations).size).toBeGreaterThan(15);
   await expect(page.locator('.festive-kings')).toHaveClass(/is-walking/);
   const kingsLeft = await page.locator('.festive-kings').evaluate((element) => parseFloat(getComputedStyle(element).left));
   const width = await page.evaluate(() => document.documentElement.clientWidth);
